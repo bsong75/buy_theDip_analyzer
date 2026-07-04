@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python --version)",
+      "PowerShell(node --version)",
+      "PowerShell(npm --version)",
+      "PowerShell(py --version)",
+      "PowerShell(docker --version)",
+      "PowerShell(docker compose up --build -d)",
+      "PowerShell(docker exec d_stock_analyzer-backend-1 python -c \"import socket; print\\(socket.gethostbyname\\('query1.finance.yahoo.com'\\)\\)\")",
+      "PowerShell(\\(Invoke-WebRequest -UseBasicParsing \"http://localhost:8000/api/stocks?tickers=AAPL\"\\).Content)",
+      "PowerShell(\\(Invoke-WebRequest -UseBasicParsing \"http://localhost:5173/api/stocks\"\\).Content)",
+      "PowerShell($r = Invoke-WebRequest -UseBasicParsing \"http://localhost:5173/\"; \"$\\($r.StatusCode\\) $\\($r.Content.Substring\\(0, 200\\)\\)\")",
+      "PowerShell(Get-ChildItem -Recurse -File -Exclude node_modules | Where-Object { $_.FullName -notmatch 'node_modules' } | Select-Object FullName, Length)",
+      "PowerShell(docker compose up -d --build)",
+      "PowerShell(docker compose ps)",
+      "PowerShell(Invoke-RestMethod \"http://localhost:8000/api/health\")",
+      "PowerShell($h = Invoke-RestMethod \"http://localhost:5173/api/history?tickers=AAPL,MSFT,NVDA&range=90d\"; \"dates: $\\($h.dates.Count\\) \\($\\($h.dates[0]\\) .. $\\($h.dates[-1]\\)\\)\"; $h.series | ForEach-Object { \"$\\($_.symbol\\): $\\($_.values.Count\\) points, last=$\\($_.values[-1]\\)\" })",
+      "PowerShell(docker compose up -d --build frontend)",
+      "PowerShell(docker compose ps frontend; $r = Invoke-WebRequest \"http://localhost:5173\" -UseBasicParsing; \"HTTP $\\($r.StatusCode\\), $\\($r.Content.Length\\) bytes\")",
+      "PowerShell($idx = \\(Invoke-WebRequest \"http://localhost:5173\" -UseBasicParsing\\).Content; $js = [regex]::Match\\($idx, '/assets/[^\"]+\\\\.js'\\).Value; $bundle = \\(Invoke-WebRequest \"http://localhost:5173$js\" -UseBasicParsing\\).Content; \"bundle: $js\"; \"has 'Hide chart': $\\($bundle.Contains\\('Hide chart'\\)\\)\"; \"has legend toggle title: $\\($bundle.Contains\\('Show '\\)\\)\")",
+      "PowerShell(try { Resolve-DnsName auth.docker.io -ErrorAction Stop | Select-Object -First 2 Name, IPAddress } catch { \"Host DNS FAILED: $\\($_.Exception.Message\\)\" })",
+      "PowerShell($h = Invoke-RestMethod \"http://localhost:5173/api/history?tickers=AAPL,MSFT&range=30d\"; $s = $h.series[0]; \"dates: $\\($h.dates.Count\\)\"; \"AAPL last close: $\\($s.values[-1]\\), last MA50: $\\($s.ma_50[-1]\\), first MA50 in range: $\\($s.ma_50[0]\\)\"; $idx = \\(Invoke-WebRequest \"http://localhost:5173\" -UseBasicParsing\\).Content; $js = [regex]::Match\\($idx, '/assets/[^\"]+\\\\.js'\\).Value; $bundle = \\(Invoke-WebRequest \"http://localhost:5173$js\" -UseBasicParsing\\).Content; \"bundle has '50-day MA' toggle: $\\($bundle.Contains\\('50-day MA'\\)\\)\")",
+      "PowerShell($h = Invoke-RestMethod \"http://localhost:5173/api/history?tickers=AAPL,MSFT&range=30d\"; $s = $h.series[0]; \"dates: $\\($h.dates.Count\\) \\($\\($h.dates[0]\\) .. $\\($h.dates[-1]\\)\\)\"; \"AAPL last close: $\\($s.values[-1]\\), last MA50: $\\($s.ma_50[-1]\\), first MA50 in range: $\\($s.ma_50[0]\\)\")",
+      "PowerShell(docker compose ps -a)",
+      "PowerShell($h = Invoke-RestMethod \"http://localhost:5173/api/history?tickers=AAPL,MSFT&range=30d\"; $s = $h.series[0]; \"dates: $\\($h.dates.Count\\) \\($\\($h.dates[0]\\) .. $\\($h.dates[-1]\\)\\)\"; \"AAPL last close: $\\($s.values[-1]\\)  last MA50: $\\($s.ma_50[-1]\\)  first MA50 in range: $\\($s.ma_50[0]\\)\"; $s2 = $h.series[1]; \"MSFT last close: $\\($s2.values[-1]\\)  last MA50: $\\($s2.ma_50[-1]\\)\")",
+      "PowerShell(\\(Invoke-RestMethod \"http://localhost:8000/api/stocks?tickers=META\"\\).stocks[0] | ConvertTo-Json)"
+    ]
+  }
+}

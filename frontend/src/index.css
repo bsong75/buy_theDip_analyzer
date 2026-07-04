@@ -1,0 +1,770 @@
+/* Design tokens — light mode defaults, dark via prefers-color-scheme */
+:root {
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --hairline: #e1e0d9;
+  --border: rgba(11, 11, 11, 0.1);
+  --delta-up: #006300;
+  --delta-down: #d03b3b;
+  --accent: #2a78d6;
+  /* Categorical series slots — fixed order, validated palette (light mode) */
+  --series-1: #2a78d6;
+  --series-2: #1baf7a;
+  --series-3: #eda100;
+  --series-4: #008300;
+  --series-5: #4a3aa7;
+  --series-6: #e34948;
+  --series-7: #e87ba4;
+  --series-8: #eb6834;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --hairline: #2c2c2a;
+    --border: rgba(255, 255, 255, 0.1);
+    --delta-up: #0ca30c;
+    --delta-down: #e66767;
+    --accent: #3987e5;
+    /* Same eight hues, stepped for the dark surface */
+    --series-1: #3987e5;
+    --series-2: #199e70;
+    --series-3: #c98500;
+    --series-4: #008300;
+    --series-5: #9085e9;
+    --series-6: #e66767;
+    --series-7: #d55181;
+    --series-8: #d95926;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.app {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.topbar h1 {
+  font-size: 20px;
+  margin: 0;
+  margin-right: auto;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+.controls input {
+  width: 340px;
+  max-width: 60vw;
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.controls button {
+  padding: 8px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.controls button:hover:not(:disabled) { border-color: var(--accent); }
+.controls button:disabled { opacity: 0.6; cursor: default; }
+
+.updated {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.banner {
+  background: var(--surface);
+  border: 1px solid var(--delta-down);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  color: var(--text-secondary);
+}
+
+.loading {
+  color: var(--text-muted);
+  padding: 48px 0;
+  text-align: center;
+}
+
+/* Stocks laid out across the row; scrolls horizontally when they overflow */
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 1fr);
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.card-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card-remove:hover {
+  background: var(--hairline);
+  color: var(--delta-down);
+}
+
+.card-head {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+.company {
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-sub .company {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.score-summary {
+  display: inline-flex;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.score-buy { color: var(--delta-up); }
+.score-meh { color: var(--text-muted); }
+
+/* ---------- Trend Trades (commodities & metals) ---------- */
+
+.trend-section {
+  margin-top: 28px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 16px;
+}
+
+.trend-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.trend-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.trend-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-right: auto;
+}
+
+.price {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.metrics {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.metric dt {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.metric dd {
+  margin: 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ma-badge {
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.ma-badge.up { color: var(--delta-up); }
+.ma-badge.down { color: var(--delta-down); }
+
+/* Buy-the-dip setup badge — filled so it stands out from the above/below state */
+.signal-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--delta-up);
+  color: #fff;
+  cursor: help;
+}
+
+.pe-high,
+.val-warn { color: var(--delta-down); }
+
+/* Trend-broken verdict for the Trend Trades board — the discipline signal */
+.exit-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--delta-down);
+  color: #fff;
+  cursor: help;
+}
+
+.score-exit {
+  color: var(--delta-down);
+  font-weight: 700;
+}
+
+/* Neutral "tolerable, not cheap" verdict — deliberately not green or red */
+.meh-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--text-muted);
+  color: #fff;
+  cursor: help;
+}
+
+/* Sub-bullet rows: context metrics that qualify the row above them */
+.metric-sub dt,
+.srow-sub .slabel {
+  position: relative;
+  padding-left: 18px;
+}
+
+.metric-sub dt::before,
+.srow-sub .slabel::before {
+  content: '↳';
+  position: absolute;
+  left: 2px;
+  color: var(--text-muted);
+}
+
+/* ---------- Spotlight (single-ticker cheat sheet) ---------- */
+
+/* Spotlight + its read panel sit side by side and share the dark-grey look.
+   Cards ride on the same tokens as everything else, so re-scoping them here
+   restyles both cards at once — readable in both themes */
+.spotlight-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+
+.spotlight-row > .card {
+  --surface: #2a2a28;
+  --text-primary: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #a3a19a;
+  --hairline: #3f3f3b;
+  --border: rgba(255, 255, 255, 0.12);
+  --delta-up: #0ca30c;
+  --delta-down: #e66767;
+  --accent: #3987e5;
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.spotlight {
+  flex: 1.7 1 560px;
+  max-width: 980px;
+}
+
+.read-card {
+  flex: 1 1 300px;
+  min-width: 280px;
+}
+
+.read-card h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.read-line {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.read-line:last-child { margin-bottom: 0; }
+
+.read-tag {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.spotlight-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.spotlight-head select {
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  padding: 4px 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+}
+
+.spotlight-price {
+  margin-left: auto;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.srow {
+  display: grid;
+  grid-template-columns: 240px minmax(430px, 1fr) minmax(120px, max-content);
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.srow .svalue { justify-content: flex-end; }
+
+.shead {
+  border-top: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.shead span:last-child { text-align: right; }
+
+.sgroup {
+  margin-top: 8px;
+  padding: 4px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.slabel {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.svalue {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.srule {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.delta { font-weight: 600; }
+.delta.up { color: var(--delta-up); }
+.delta.down { color: var(--delta-down); }
+.delta.flat, .delta.muted { color: var(--text-muted); }
+
+.delta-arrow {
+  font-size: 11px;
+  margin-right: 3px;
+}
+
+.card-error .error-text {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+/* ---------- Price movement chart ---------- */
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  transition: opacity 0.2s;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.chart-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segmented button {
+  padding: 5px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.segmented button + button { border-left: 1px solid var(--hairline); }
+.segmented button:hover { color: var(--text-primary); }
+.segmented button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.chart-toggle {
+  padding: 5px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chart-toggle:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.chart-toggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.legend {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 6px 0 2px;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.legend-chip:hover { background: var(--hairline); }
+.legend-chip.dimmed { opacity: 0.4; }
+
+/* Toggled-off series: struck through, key hollow — state isn't color-alone */
+.legend-chip.off {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.legend-chip.off .line-key {
+  background: transparent !important;
+  border: 1px solid var(--text-muted);
+  height: 0;
+}
+
+.legend-note {
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.line-key {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.chart-stage { position: relative; }
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: none;
+}
+
+.chart-svg:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+
+.gridline { stroke: var(--hairline); stroke-width: 1; }
+.baseline { stroke: var(--text-muted); stroke-width: 1; }
+
+.axis-text {
+  fill: var(--text-muted);
+  font-size: 13px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.series-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: opacity 0.15s;
+}
+
+/* 50-day MA overlay: same hue as its ticker, dashed so the pairing
+   is carried by line style, not another color */
+.ma-line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+  transition: opacity 0.15s;
+}
+
+.ma-key {
+  background: none !important;
+  border-top: 2px dashed var(--text-muted);
+  height: 0;
+  margin-right: 4px;
+}
+
+/* 200-day MA: dotted, so the two averages read apart at a glance */
+.ma200-line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-dasharray: 1.5 3.5;
+  stroke-linecap: round;
+  transition: opacity 0.15s;
+}
+
+.ma200-key {
+  background: none !important;
+  border-top: 2px dotted var(--text-muted);
+  height: 0;
+  margin-right: 4px;
+}
+
+.crosshair { stroke: var(--text-muted); stroke-width: 1; }
+
+.hover-dot {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.tooltip {
+  position: absolute;
+  top: 12px;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  padding: 8px 10px;
+  font-size: 15px;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.tooltip-date {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 0;
+}
+
+.tooltip-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 72px;
+}
+
+.tooltip-sym { color: var(--text-secondary); }
+
+.tooltip-ma {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+
+.chart-empty {
+  color: var(--text-muted);
+  padding: 32px 0;
+  text-align: center;
+}
+
+.data-table { margin-top: 8px; }
+
+.data-table summary {
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.table-scroll {
+  max-height: 260px;
+  overflow: auto;
+  margin-top: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+}
+
+.data-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  text-align: right;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.data-table th:first-child,
+.data-table td:first-child { text-align: left; }
+
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
